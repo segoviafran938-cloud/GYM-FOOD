@@ -1,0 +1,14 @@
+GYM FOOD con análisis de texto mediante Gemini.
+
+La clave NO debe ponerse en el HTML ni en el ZIP.
+En Netlify: Project configuration > Environment variables > Add a variable
+Nombre: GEMINI_API_KEY
+Valor: tu clave privada de Google AI Studio
+Alcance: Functions (o All scopes).
+Luego redeploy para que la función tome la variable.
+
+IMPORTANTE:
+- Este paquete incluye una Netlify Function; no alcanza con publicar solo index.html.
+- Hay que desplegar el proyecto completo con el procesamiento de funciones habilitado.
+- La función llama a Gemini 3.5 Flash-Lite y devuelve una estimación, no una medición clínica.
+- Los datos de comidas se guardan en el navegador del dispositivo.

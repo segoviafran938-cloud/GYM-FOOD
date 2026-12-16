@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101511">
+<title>GYM FOOD</title>
+<style>
+:root{--bg:#0d120f;--panel:#171f19;--panel2:#202a22;--lime:#b7f34a;--muted:#a5b1a6;--white:#f5f8f3;--line:#2b382e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#17251a,#101511);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.wrap{max-width:760px;margin:auto} .brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border-radius:14px;background:var(--lime);color:#101511;display:grid;place-items:center;font-size:24px;font-weight:900}
+h1{font-size:22px;letter-spacing:1.5px;margin:0} .tag{color:var(--muted);font-size:11px;letter-spacing:1.5px}
+main{max-width:760px;margin:auto;padding:18px 14px 90px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 18px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:30px;white-space:nowrap}.tab.active{background:var(--lime);color:#11190e;border-color:var(--lime);font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.big{font-size:36px;font-weight:850;letter-spacing:-1px}.lime{color:var(--lime)}.progress{height:10px;border-radius:20px;background:#303a31;overflow:hidden;margin:12px 0}.progress span{height:100%;display:block;background:var(--lime);border-radius:20px;width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);padding:12px;border-radius:14px}.stat b{display:block;font-size:19px;margin-top:4px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:13px;padding:13px 14px;font-weight:800;background:var(--lime);color:#101511;cursor:pointer}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--white)}.btn.full{width:100%;margin-top:12px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,select{width:100%;background:#101713;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--white);font:inherit}input[type=file]{padding:9px} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.meal{padding:12px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}.pill{font-size:11px;color:var(--lime);background:#28351f;padding:5px 8px;border-radius:20px}
+.hidden{display:none!important}.foodphoto{max-width:100%;max-height:210px;border-radius:12px;margin-top:9px;display:none}.empty{text-align:center;padding:22px;color:var(--muted)}.section-title{font-size:17px;margin:0 0 12px}.notice{font-size:12px;color:#c5d0c6;line-height:1.5;background:#202a22;border-radius:12px;padding:11px;margin-top:12px}
+footer{text-align:center;color:#718074;font-size:11px;padding:15px}
+@media(min-width:600px){main{padding-top:24px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><div class="logo">G</div><div><h1>GYM <span class="lime">FOOD</span></h1><div class="tag">COMÉ INTELIGENTE · ENTRENÁ MEJOR</div></div></div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="inicio">Mi día</button><button class="tab" data-tab="ia">IA nutricional</button><button class="tab" data-tab="agregar">Agregar comida</button><button class="tab" data-tab="historial">Historial</button><button class="tab" data-tab="perfil">Mi perfil</button>
+</nav>
+
+<section id="ia" class="hidden">
+ <div class="card">
+  <h2 class="section-title">Comé y dejá que la IA calcule</h2>
+  <div class="field"><label>Escribí qué comiste y cuánto</label>
+   <textarea id="aiFood" rows="4" placeholder="Ej.: un plato mediano de arroz con pollo y una manzana"></textarea>
+  </div>
+  <button class="btn full" id="analyzeBtn" onclick="analyzeFood()">Analizar con IA</button>
+  <div id="aiStatus" class="notice" style="display:none"></div>
+  <div id="aiResult" class="card hidden" style="margin-top:12px">
+   <h3 class="section-title">Estimación nutricional</h3>
+   <div class="big lime"><span id="aiKcal">0</span> <span class="small">kcal</span></div>
+   <div class="stats">
+    <div class="stat"><span class="small">Proteínas</span><b><span id="aiP">0</span> g</b></div>
+    <div class="stat"><span class="small">Carbohidratos</span><b><span id="aiC">0</span> g</b></div>
+    <div class="stat"><span class="small">Grasas</span><b><span id="aiF">0</span> g</b></div>
+   </div>
+   <p id="aiNotes" class="small"></p>
+   <button class="btn full" onclick="saveAiMeal()">Guardar en mi día</button>
+  </div>
+ </div>
+</section>
+
+<section id="inicio">
+<div class="card">
+<div class="row"><div><div class="muted">CALORÍAS CONSUMIDAS</div><div class="big"><span id="total">0</span> <span class="small">kcal</span></div></div><div class="pill" id="remaining">0 kcal restantes</div></div>
+<div class="progress"><span id="bar"></span></div><div class="row small"><span>0 kcal</span><span>Objetivo: <b id="goalLabel">2.000</b> kcal</span></div>
+</div>
+<div class="stats">
+<div class="stat"><span class="small">Proteínas</span><b><span id="protein">0</span> g</b></div>
+<div class="stat"><span class="small">Carbohidratos</span><b><span id="carbs">0</span> g</b></div>
+<div class="stat"><span class="small">Grasas</span><b><span id="fat">0</span> g</b></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="row"><h2 class="section-title">Comidas de hoy</h2><button class="btn" onclick="showTab('agregar')">+ Agregar</button></div><div id="todayMeals" class="empty">Todavía no registraste comidas.</div></div>
+<div class="notice">Los valores nutricionales son estimaciones. Para mayor precisión, ingresá las cantidades y revisá los datos de cada alimento.</div>
+</section>
+<section id="agregar" class="hidden">
+<div class="card">
+<h2 class="section-title">Registrar una comida</h2>
+<div class="field"><label>¿Qué comiste?</label><input id="food" placeholder="Ej.: 2 huevos, tostadas y una banana"></div>
+<div class="grid2">
+<div class="field"><label>Momento</label><select id="kind"><option>Desayuno</option><option>Almuerzo</option><option>Merienda</option><option>Cena</option><option>Colación</option></select></div>
+<div class="field"><label>Calorías (kcal)</label><input id="kcal" type="number" min="0" placeholder="Ej.: 450"></div>
+<div class="field"><label>Proteínas (g)</label><input id="p" type="number" min="0" placeholder="Ej.: 25"></div>
+<div class="field"><label>Carbohidratos (g)</label><input id="c" type="number" min="0" placeholder="Ej.: 50"></div>
+<div class="field"><label>Grasas (g)</label><input id="f" type="number" min="0" placeholder="Ej.: 15"></div>
+</div>
+<div class="field"><label>Foto de la comida (opcional)</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="foodphoto"></div>
+<div class="notice">Esta versión permite adjuntar una foto y cargar los nutrientes. El reconocimiento automático de alimentos por IA requiere conectar un servicio de inteligencia artificial; todavía no está activado.</div>
+<button class="btn full" onclick="addMeal()">Guardar comida</button>
+</div>
+</section>
+<section id="historial" class="hidden"><div class="card"><h2 class="section-title">Historial de comidas</h2><div id="historyList" class="empty">Todavía no hay registros.</div></div></section>
+<section id="perfil" class="hidden"><div class="card"><h2 class="section-title">Mi perfil y objetivo</h2>
+<div class="field"><label>Nombre</label><input id="name" placeholder="Tu nombre"></div>
+<div class="grid2"><div class="field"><label>Edad</label><input id="age" type="number" placeholder="Años"></div><div class="field"><label>Altura (cm)</label><input id="height" type="number" placeholder="Ej.: 175"></div><div class="field"><label>Peso actual (kg)</label><input id="weight" type="number" step=".1" placeholder="Ej.: 75"></div><div class="field"><label>Peso objetivo (kg)</label><input id="target" type="number" step=".1" placeholder="Ej.: 70"></div></div>
+<div class="field"><label>Objetivo diario de calorías (kcal)</label><input id="goal" type="number" min="500" value="2000"></div>
+<button class="btn full" onclick="saveProfile()">Guardar perfil</button>
+</div></section>
+<footer>GYM FOOD · Tu nutrición, bajo control.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let meals=JSON.parse(localStorage.getItem('gf_meals')||'[]');
+let profile=JSON.parse(localStorage.getItem('gf_profile')||'{}');
+const today=()=>new Date().toISOString().slice(0,10);
+function showTab(tab){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='historial')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('photo').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;let img=$('preview');img.src=URL.createObjectURL(file);img.style.display='block'});
+function addMeal(){let name=$('food').value.trim(),k=Number($('kcal').value);if(!name||!Number.isFinite(k)||k<0){alert('Completá qué comiste y las calorías.');return}
+let photo=$('photo').files[0];let item={id:Date.now(),date:today(),name,kind:$('kind').value,kcal:k,p:Number($('p').value)||0,c:Number($('c').value)||0,f:Number($('f').value)||0,photoName:photo?photo.name:''};meals.unshift(item);localStorage.setItem('gf_meals',JSON.stringify(meals));['food','kcal','p','c','f','photo'].forEach(id=>$(id).value='');$('preview').style.display='none';render();showTab('inicio')}
+
+let lastAiMeal = null;
+async function analyzeFood(){
+ const description=$('aiFood').value.trim();
+ if(!description){alert('Escribí qué comiste y la cantidad aproximada.');return}
+ $('analyzeBtn').disabled=true; $('analyzeBtn').textContent='Analizando...';
+ $('aiStatus').style.display='block'; $('aiStatus').textContent='La IA está estimando los nutrientes. Puede tardar unos segundos.';
+ $('aiResult').classList.add('hidden');
+ try{
+  const response=await fetch('/.netlify/functions/analyze-food',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({food:description})});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'No se pudo analizar. Intentá nuevamente.');
+  lastAiMeal={name:description,kcal:Number(data.kcal)||0,p:Number(data.protein)||0,c:Number(data.carbs)||0,f:Number(data.fat)||0,notes:data.notes||''};
+  $('aiKcal').textContent=lastAiMeal.kcal;$('aiP').textContent=lastAiMeal.p;$('aiC').textContent=lastAiMeal.c;$('aiF').textContent=lastAiMeal.f;$('aiNotes').textContent=lastAiMeal.notes;
+  $('aiResult').classList.remove('hidden');$('aiStatus').textContent='Estimación lista. Revisá las cantidades antes de guardar.';
+ }catch(e){$('aiStatus').textContent=e.message}
+ finally{$('analyzeBtn').disabled=false;$('analyzeBtn').textContent='Analizar con IA'}
+}
+function saveAiMeal(){
+ if(!lastAiMeal)return;
+ meals.unshift({id:Date.now(),date:today(),name:lastAiMeal.name,kind:'Comida analizada por IA',kcal:lastAiMeal.kcal,p:lastAiMeal.p,c:lastAiMeal.c,f:lastAiMeal.f,photoName:''});
+ localStorage.setItem('gf_meals',JSON.stringify(meals));$('aiFood').value='';$('aiResult').classList.add('hidden');lastAiMeal=null;render();showTab('inicio');alert('Comida guardada en tu día.');
+}
+
+function render(){let list=meals.filter(m=>m.date===today()),sum=k=>list.reduce((a,m)=>a+(Number(m[k])||0),0),goal=Number(profile.goal)||2000,total=sum('kcal');$('total').textContent=Math.round(total).toLocaleString('es-AR');$('goalLabel').textContent=goal.toLocaleString('es-AR');$('remaining').textContent=Math.max(0,goal-total).toLocaleString('es-AR')+' kcal restantes';$('bar').style.width=Math.min(100,total/goal*100)+'%';$('protein').textContent=Math.round(sum('p'));$('carbs').textContent=Math.round(sum('c'));$('fat').textContent=Math.round(sum('f'));$('todayMeals').innerHTML=list.length?list.map(m=>`<div class="meal row"><div><b>${esc(m.name)}</b><div class="small">${esc(m.kind)}${m.photoName?' · 📷 '+esc(m.photoName):''}</div></div><b class="lime">${m.kcal} kcal</b></div>`).join(''):'<div class="empty">Todavía no registraste comidas.</div>'}
+function renderHistory(){let el=$('historyList');el.innerHTML=meals.length?meals.map(m=>`<div class="meal row"><div><b>${esc(m.name)}</b><div class="small">${m.date} · ${esc(m.kind)} · P ${m.p}g / C ${m.c}g / G ${m.f}g</div></div><div style="text-align:right"><b class="lime">${m.kcal} kcal</b><br><button class="small" style="background:none;border:0;color:#ff9d9d" onclick="removeMeal(${m.id})">Eliminar</button></div></div>`).join(''):'<div class="empty">Todavía no hay registros.</div>'}
+function removeMeal(id){meals=meals.filter(m=>m.id!==id);localStorage.setItem('gf_meals',JSON.stringify(meals));render();renderHistory()}
+function saveProfile(){profile={name:$('name').value,age:$('age').value,height:$('height').value,weight:$('weight').value,target:$('target').value,goal:Number($('goal').value)||2000};localStorage.setItem('gf_profile',JSON.stringify(profile));render();alert('Perfil guardado.')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+for(let k of ['name','age','height','weight','target','goal'])if(profile[k]!==undefined)$(k).value=profile[k];
+render();
+</script>
+</body></html>
